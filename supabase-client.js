@@ -36,9 +36,11 @@
       return data === true;
     },
     async loadSellerBusinessProfile() {
-      const { data, error } = await client.from("shopify_lite_seller_profile")
-        .select("business_name,contact_name,email,phone,address,city,state,pincode,gstin,updated_at")
-        .eq("id", true).maybeSingle();
+      // Customers receive only invoice-safe fields from the restricted public RPC.
+      // Admins receive the complete profile through an authenticated, admin-checked RPC.
+      const { data: adminData, error: adminError } = await adminClient.rpc("shopify_lite_get_admin_seller_profile");
+      if (!adminError && adminData) return adminData;
+      const { data, error } = await client.rpc("shopify_lite_get_invoice_seller_profile");
       if (error) throw error;
       return data || null;
     },
