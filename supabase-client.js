@@ -45,8 +45,10 @@
         if (adminError) throw adminError;
         return adminData || null;
       }
-      // Public invoice lookup returns only the fields displayed on customer invoices.
-      const { data, error } = await client.rpc("shopify_lite_get_invoice_seller_profile");
+      // Customers can select only the seller fields printed on invoices.
+      const { data, error } = await client.from("shopify_lite_seller_profile")
+        .select("business_name,address,state,pincode,phone,email,gstin")
+        .eq("id", true).maybeSingle();
       if (error) throw error;
       return data || null;
     },
