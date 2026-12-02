@@ -39,9 +39,7 @@
       // The admin client is protected by the authenticated admin-only SELECT policy.
       const { data: adminCheck, error: adminCheckError } = await adminClient.rpc("shopify_lite_is_admin");
       if (!adminCheckError && adminCheck === true) {
-        const { data: adminData, error: adminError } = await adminClient.from("shopify_lite_seller_profile")
-          .select("business_name,contact_name,email,phone,address,city,state,pincode,gstin,updated_at")
-          .eq("id", true).maybeSingle();
+        const { data: adminData, error: adminError } = await adminClient.rpc("shopify_lite_get_admin_seller_profile");
         if (adminError) throw adminError;
         return adminData || null;
       }
